@@ -158,16 +158,17 @@ function review(b) {
   const text = rb(g.text).replace(/\[(\d)\]/g, (m, n) => `<span class="gap" data-gap="${n}">${n}</span>`);
   const rows = g.items.map((it, i) => `<div class="grow" data-row="${i + 1}" data-a="${it.a}"><span class="gn">${i + 1}</span><div class="chips">${it.opts.map((o, k) =>
     `<button class="chip" data-gopt="${k + 1}"><span class="num">${k + 1}</span><span class="jp">${rb(o)}</span>${rj(o)}</button>`).join('')}</div></div>`).join('');
-  const listen = b.listen.map(L => `<span class="lbl">聴解 · Listening${L.title ? ' — ' + plain(L.title) : ''}</span><p class="help">${L.help}</p>` + L.items.map(x => {
+  const listen = b.listen.map(L => `<span class="lbl">${L.label || '聴解 · Listening'}${L.title ? ' — ' + plain(L.title) : ''}</span><p class="help">${L.help}</p>` + L.items.map(x => {
     const reply = !!x.q.who && !x.imgs; // reply-type: options are not printed
-    const optsHtml = x.imgs ? x.imgs.map((im, k) => `<button class="o4" data-o4="${k + 1}"><b>${k + 1}</b><img src="${IMG(im)}" alt=""></button>`).join('')
+    const optsHtml = x.imgs ? x.imgs.map((im, k) => `<button class="o4" data-o4="${k + 1}"><b>${k + 1}</b><img src="${IMG(im)}" alt=""${x.tall ? ' class="tall"' : ''}></button>`).join('')
+      : !x.opts ? [...Array(x.n || 4)].map((_, k) => `<button class="o4" data-o4="${k + 1}"><b>${k + 1}</b></button>`).join('')
       : x.opts.map((o, k) => `<button class="o4" data-o4="${k + 1}"><b>${k + 1}</b>${reply ? '' : `<span><span class="jp">${rb(o.jp)}</span>${rj(o.jp)}</span>`}</button>`).join('');
-    const script = reply
+    const script = !x.script && !reply ? (x.explain ? `<p class="help">${x.explain}</p>` : '') : reply
       ? `${line(x.q)}<ol>${x.opts.map((o, k) => `<li class="${k + 1 === x.a ? 'right' : ''}"><span class="jp">${rb(o.jp)}</span> <span class="rj in">${romaji(o.jp)}</span> <span class="en">${o.en || ''}</span></li>`).join('')}</ol>`
       : `<div class="qtext">${line({ who: 'Q', ...x.q })}</div>${x.script.map(line).join('')}`;
-    return `<div class="lq" data-a="${x.a}"><div class="top">${playBtn(x.track, 'sm')}<span class="pg">CD ${x.track}</span>
+    return `<div class="lq" data-a="${x.a}"><div class="top">${x.track ? `${playBtn(x.track, 'sm')}<span class="pg">CD ${x.track}</span>` : ''}
       ${reply ? '' : `<span class="qtext">${JP(x.q.jp)}<span class="en">${x.q.en}</span></span>`}</div>
-      <div class="opts4">${optsHtml}</div><div class="script">${script}</div></div>`;
+      ${x.pic ? `<figure class="gfig"><img src="${IMG(x.pic)}" alt=""></figure>` : ''}<div class="opts4">${optsHtml}</div><div class="script">${script}</div></div>`;
   }).join('')).join('');
   return `<section id="${b.id}"><div class="part"><span class="p">まとめの問題</span>Review<span class="score" id="sc-rev"></span></div>
     <p class="prac-intro">The review test from the book, p. ${b.pages}.</p>
