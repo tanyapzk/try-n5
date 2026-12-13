@@ -372,3 +372,5 @@ main{min-width:0}
 .pbody.hasimg .chips,.pbody.hasimg .res{grid-column:1/-1}
 @media (max-width:860px){.pbody.hasimg{grid-template-columns:1fr}}
 @media (max-width:860px){.scene{padding:16px 14px 22px}.who{min-width:28px}.pi{gap:8px}}
+
+.tbl td,.tbl th{word-break:keep-all;overflow-wrap:normal}

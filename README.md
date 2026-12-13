@@ -7,4 +7,6 @@ Interactive pages for the textbook *TRY! 日本語能力試験 N5* (used with th
 - `img/chN/*.png` — pictures cut from the scans; `audio/tNN.mp3` — CD tracks
 - Japanese text: `漢字（かな）` gives furigana; spaces between phrases as in the book (romaji depends on them)
 - Chapter 1 uses `parts/quiz1/quiz2/say`; chapters 2+ use `blocks` (dialogue / grammar / review) and practice kinds `pick`, `order`, `ox`, `free`
-- Built: chapters 1–3 (book pp. 14–50). Next chapters: add `data/chN.js`, load it in `index.html`, set `ready:true`.
+- Built: all 9 chapters (book pp. 14–119). New chapter: add `data/chN.js`, load it in `index.html`, set `ready:true`.
+- Review listening items: `imgs` (picture options, `tall:1` for big ones), `pic` (one picture above numbered buttons), no `track` = a reading question; `explain` shows after answering.
+- Table cells starting with `*` are highlighted. After changing CSS/JS, bump `?v=N` in `index.html` so browsers reload.
