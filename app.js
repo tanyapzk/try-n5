@@ -229,7 +229,6 @@ function subItems() {
 function toc() {
   $('#toc').innerHTML = `<h4>CONTENTS</h4>` + TOC.map(t =>
     `<a class="ch ${t.ready ? 'on' : 'soon'} ${t.n === CUR ? 'cur' : ''}" ${t.ready ? `data-ch="${t.n}"` : ''}><span class="k">${t.n}</span><span>${t.en}</span></a>${t.n === CUR ? `<div class="sub">${subItems()}</div>` : ''}`).join('');
-  $('#mobnav').innerHTML = TOC.filter(t => t.ready).map(t => `<button data-ch="${t.n}" class="${t.n === CUR ? 'cur' : ''}">${t.n} · ${t.en}</button>`).join('');
 }
 
 /* ---------- page ---------- */
@@ -263,7 +262,7 @@ function revScore() {
 }
 document.addEventListener('click', e => {
   const t = e.target;
-  const ch = t.closest('[data-ch]'); if (ch) { render(+ch.dataset.ch); window.scrollTo(0, 0); return; }
+  const ch = t.closest('[data-ch]'); if (ch) { render(+ch.dataset.ch); window.scrollTo({ top: 0, behavior: 'instant' }); return; }
   const go = t.closest('[data-go]'); if (go) { const el = $('#' + go.dataset.go); if (el) el.scrollIntoView({ behavior: 'smooth' }); return; }
 
   /* chapter 1 */

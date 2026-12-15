@@ -352,15 +352,11 @@ body.norj .rj{display:none}
 .chnav button small{display:block;color:var(--ink2);font-size:12px}
 .chnav button .jp{font-size:17px}
 .chnav .nx{margin-left:auto;text-align:right}
-.mobnav{display:none}
 @media (max-width:860px){
   .dlg{grid-template-columns:1fr}
   .dlg figure{order:-1}
   .ex-img{grid-template-columns:1fr}
   .pi .pimg{float:none;margin:0 0 8px}
-  .mobnav{display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:4px}
-  .mobnav button{flex:none;border:1.5px solid var(--line);background:var(--paper2);border-radius:999px;padding:6px 12px;font-size:13px}
-  .mobnav button.cur{background:var(--ink);color:var(--paper2);border-color:var(--ink)}
 }
 .sno svg{width:18px;height:18px}
 .wrap{grid-template-columns:270px minmax(0,1fr)}
@@ -374,3 +370,50 @@ main{min-width:0}
 @media (max-width:860px){.scene{padding:16px 14px 22px}.who{min-width:28px}.pi{gap:8px}}
 
 .tbl td,.tbl th{word-break:keep-all;overflow-wrap:normal}
+
+/* collapsible panel + slim top bar that hides while reading down */
+html{scroll-padding-top:64px}
+.ib{width:40px;height:40px;flex:none;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:inherit;padding:0}
+.ib svg{width:22px;height:22px;display:block}
+.ib:hover{background:rgba(127,127,127,.14)}
+button:focus-visible{outline:2.5px solid var(--ai);outline-offset:2px}
+aside{padding-top:0!important}
+aside .brand{margin-bottom:10px;padding-top:24px}
+aside .brand .ib{margin-left:auto;margin-right:-8px}
+aside .toggles{margin:0 -4px;padding:8px 4px;position:sticky;top:0;z-index:1;gap:6px;background:var(--side,var(--paper2))}
+aside .tg{padding:6px 10px}
+aside{overscroll-behavior:contain}
+#bar{position:fixed;inset:0 0 auto 0;height:52px;z-index:30;display:none;align-items:center;gap:4px;padding:0 10px 0 6px;background:var(--paper2);border-bottom:1px solid var(--line);color:var(--ink);transition:transform .22s ease}
+#bar .now{flex:1;min-width:0;height:40px;border:0;background:transparent;padding:0 4px;text-align:left;font-size:15px;line-height:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar .now b{font-family:var(--head);color:var(--red);margin-right:5px}
+.qt{display:flex;gap:5px;flex:none}
+.qt button{height:34px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--ink2);border-radius:999px;background:transparent;color:var(--ink2);padding:0 10px;font-size:13px;line-height:1}
+.qt button.on{background:var(--ink);border-color:var(--ink);color:var(--paper2)}
+#scrim{position:fixed;inset:0;z-index:35;background:rgba(20,26,40,.42);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+
+/* the bar is needed whenever the panel is not on screen */
+@media (min-width:861px){
+  .wrap{transition:grid-template-columns .25s ease}
+  aside{width:270px;transition:transform .25s ease,visibility .25s}
+  body.off .wrap{grid-template-columns:0 minmax(0,1fr)}
+  body.off aside{transform:translateX(-100%);visibility:hidden}
+  body.off main{width:100%;margin:0 auto}
+  body.off #bar{display:flex}
+  body.off{padding-top:52px}
+}
+@media (max-width:860px){
+  #bar{display:flex}
+  body{padding-top:52px}
+  .wrap{display:block}
+  aside{position:fixed;inset:0 auto 0 0;z-index:40;width:min(320px,86vw);height:100dvh;padding:16px 18px 28px;border-right:1px solid var(--line);border-bottom:0;transform:translateX(-102%);visibility:hidden;transition:transform .25s ease,visibility .25s}
+  aside .toc{display:block}
+  .ch,.sub a{min-height:40px;align-items:center}
+  body.open aside{transform:none;visibility:visible}
+  body.open #scrim{opacity:1;visibility:visible}
+  body.open{overflow:hidden}
+}
+
+/* the bar slides away while reading down */
+body.down #bar{transform:translateY(-101%)}
+
+@media (prefers-reduced-motion:reduce){aside,#bar,#scrim,.wrap{transition:none!important}}

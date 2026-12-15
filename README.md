@@ -10,3 +10,4 @@ Interactive pages for the textbook *TRY! 日本語能力試験 N5* (used with th
 - Built: all 9 chapters (book pp. 14–119). New chapter: add `data/chN.js`, load it in `index.html`, set `ready:true`.
 - Review listening items: `imgs` (picture options, `tall:1` for big ones), `pic` (one picture above numbered buttons), no `track` = a reading question; `explain` shows after answering.
 - Table cells starting with `*` are highlighted. After changing CSS/JS, bump `?v=N` in `index.html` so browsers reload.
+- `menu.js` — hides/opens the left panel (drawer at 860px and below); slim top bar with Furi / Romaji / EN that slides away while scrolling down. Switching keeps the line being read in place.
