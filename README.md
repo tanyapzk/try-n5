@@ -11,3 +11,4 @@ Interactive pages for the textbook *TRY! 日本語能力試験 N5* (used with th
 - Review listening items: `imgs` (picture options, `tall:1` for big ones), `pic` (one picture above numbered buttons), no `track` = a reading question; `explain` shows after answering.
 - Table cells starting with `*` are highlighted. After changing CSS/JS, bump `?v=N` in `index.html` so browsers reload.
 - `menu.js` — hides/opens the left panel (drawer at 860px and below); slim top bar with Furi / Romaji / EN that slides away while scrolling down. Switching keeps the line being read in place.
+- `sync.js` — shared progress in Firestore, only with a personal link `?u=<code>` (document `students/<code>__tryn5`, map `d`: `s:` finished sections, `k:` learned items, `a:` answers, `day:` activity). The same file is used in the `japanese` repo.

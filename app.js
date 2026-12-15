@@ -251,6 +251,8 @@ function render(n) {
 }
 
 /* ---------- interactions ---------- */
+/* key of one exercise item for shared progress: chapter : block : number inside the block */
+const pkey = pi => { const sc = pi.closest('.scene'); return `ch${CUR}:${sc ? sc.id : 'x'}:${$$('.pi', sc || document).indexOf(pi) + 1}`; };
 function setScore(si) {
   const items = $$(`.pi[data-si="${si}"]`), done = items.filter(x => x.classList.contains('done') && x.dataset.ok != null);
   const p = PS[si]; if (p.kind === 'free') return;
@@ -268,17 +270,18 @@ document.addEventListener('click', e => {
   /* chapter 1 */
   const L = t.closest('[data-learn]');
   if (L) { const id = L.dataset.learn, s = $('#' + id);
-    if (s.classList.toggle('done')) prog.mark(id); else { delete prog.seen[id]; store.set('seen', prog.seen); }
+    const on = s.classList.toggle('done'); if (on) prog.mark(id); else { delete prog.seen[id]; store.set('seen', prog.seen); }
+    Sync.put('s:' + id, on ? 1 : 0);
     toc(); return; }
   const o = t.closest('.opt');
   if (o) { const q = o.closest('.q'); const ans = +q.dataset.ans, n = +o.dataset.o;
     q.classList.add('answered'); o.classList.add(n === ans ? 'ok' : 'bad'); q.dataset.res = n === ans ? 1 : 0;
     $$('.opt', q).find(b => +b.dataset.o === ans).classList.add('ok');
-    const id = q.dataset.set, qs = $$(`.q[data-set="${id}"]`), done = qs.filter(x => x.dataset.res != null);
+    const id = q.dataset.set, qs = $$(`.q[data-set="${id}"]`); Sync.answer(`ch1:${id}:${qs.indexOf(q) + 1}`, n === ans, n); const done = qs.filter(x => x.dataset.res != null);
     $('#sc-' + id).textContent = `${done.filter(x => x.dataset.res === '1').length} / ${qs.length}`; return; }
   const sb = t.closest('[data-say]');
   if (sb) { const r = round[ri], v = decodeURIComponent(sb.dataset.say), ok = v === r.a;
-    if (ok) rscore++; sb.classList.add(ok ? 'ok' : 'bad');
+    Sync.answer('ch1:say:' + plain(r.a), ok, plain(v)); if (ok) rscore++; sb.classList.add(ok ? 'ok' : 'bad');
     $$('[data-say]').forEach(b => { if (decodeURIComponent(b.dataset.say) === r.a) b.classList.add('ok'); });
     $('#sayCard').classList.add('answered'); return; }
   if (t.id === 'sayNext') { ri++; sayCard(); return; }
@@ -293,8 +296,8 @@ document.addEventListener('click', e => {
     bl.classList.add('filled', ok ? 'ok' : 'bad');
     bl.innerHTML = ok ? rb(v) : `<s>${rb(v)}</s><span class="fix">${rb(want)}</span>`;
     if (br) { br.classList.add(ok ? 'ok' : 'bad'); br.textContent = romaji(want); }
-    if (!ok) pi.dataset.miss = 1;
-    if (k + 1 >= it.a.length) { pi.classList.add('done'); pi.dataset.ok = pi.dataset.miss ? 0 : 1; setScore(si); }
+    if (!ok) pi.dataset.miss = (pi.dataset.miss ? pi.dataset.miss + ' ' : '') + plain(v);
+    if (k + 1 >= it.a.length) { pi.classList.add('done'); pi.dataset.ok = pi.dataset.miss ? 0 : 1; Sync.answer(pkey(pi), !pi.dataset.miss, pi.dataset.miss); setScore(si); }
     return; }
   /* order */
   const tl = t.closest('[data-tile]');
@@ -307,7 +310,7 @@ document.addEventListener('click', e => {
     const si = +pi.dataset.si, it = PS[si].items[+pi.dataset.i], got = $$('.chip', slots).map(c => it.ans[+c.dataset.tile]);
     if (got.length === it.ans.length) {
       const ok = plain(got.join('')) === plain(it.ans.join(''));
-      pi.classList.add('done', ok ? 'good' : 'wrong'); pi.dataset.ok = ok ? 1 : 0;
+      pi.classList.add('done', ok ? 'good' : 'wrong'); pi.dataset.ok = ok ? 1 : 0; Sync.answer(pkey(pi), ok, plain(got.join('')));
       const full = (it.pre ? it.pre + ' ' : '') + it.ans.join(' ') + (it.post ? ' ' + it.post : '');
       $('.res', pi).innerHTML = (ok ? `<span class="good">Correct!</span>` : `<span class="wrong">Not quite.</span> The answer:`) + line({ jp: full, en: it.en });
       setScore(si);
@@ -317,7 +320,7 @@ document.addEventListener('click', e => {
   const ox = t.closest('[data-ox]');
   if (ox) { const pi = ox.closest('.pi'), si = +pi.dataset.si, it = PS[si].items[+pi.dataset.i];
     const ok = (ox.dataset.ox === '1') === it.ok; ox.classList.add('pick');
-    pi.classList.add('done', ok ? 'good' : 'wrong'); pi.dataset.ok = ok ? 1 : 0;
+    pi.classList.add('done', ok ? 'good' : 'wrong'); pi.dataset.ok = ok ? 1 : 0; Sync.answer(pkey(pi), ok, ox.dataset.ox === '1' ? 'yes' : 'no');
     $('.res', pi).innerHTML = (ok ? `<span class="good">Correct!</span> ` : `<span class="wrong">Not quite.</span> `)
       + (it.ok ? 'B’s answer is right.' : 'B’s answer is wrong. Say instead:' + line({ who: 'B', jp: it.fix }));
     setScore(si); return; }
@@ -325,7 +328,7 @@ document.addEventListener('click', e => {
   /* review: gaps */
   const go4 = t.closest('[data-gopt]');
   if (go4) { const row = go4.closest('.grow'), n = +go4.dataset.gopt, a = +row.dataset.a, ok = n === a;
-    row.classList.add('done'); row.dataset.res = ok ? 1 : 0;
+    row.classList.add('done'); row.dataset.res = ok ? 1 : 0; Sync.answer(`ch${CUR}:review:gap${row.dataset.row}`, ok, n);
     go4.classList.add(ok ? 'ok' : 'bad'); $$('[data-gopt]', row).find(b => +b.dataset.gopt === a).classList.add('ok');
     const g = $(`.gap[data-gap="${row.dataset.row}"]`), word = $(`[data-gopt="${a}"] .jp`, row).innerHTML;
     g.classList.add(ok ? 'ok' : 'bad'); g.innerHTML = ok ? word : `<s>${$('.jp', go4).innerHTML}</s> ${word}`;
@@ -334,18 +337,18 @@ document.addEventListener('click', e => {
   /* review: listening */
   const q4 = t.closest('[data-o4]');
   if (q4) { const lq = q4.closest('.lq'), n = +q4.dataset.o4, a = +lq.dataset.a, ok = n === a;
-    lq.classList.add('answered'); lq.dataset.res = ok ? 1 : 0;
+    lq.classList.add('answered'); lq.dataset.res = ok ? 1 : 0; Sync.answer(`ch${CUR}:review:listen${$$('.lq').indexOf(lq) + 1}`, ok, n);
     q4.classList.add(ok ? 'ok' : 'bad'); $$('[data-o4]', lq).find(b => +b.dataset.o4 === a).classList.add('ok');
     revScore(); return; }
 
   /* remember this */
   const m = t.closest('[data-lm]'); if (m) { lmode = m.dataset.lm; if (lmode === 'cards') newDeck(); return learnShow(); }
   const kb = t.closest('[data-known]'); if (kb) { const k = decodeURIComponent(kb.dataset.known);
-    if (known[k]) delete known[k]; else known[k] = 1; store.set('known', known); kb.closest('.lrow').classList.toggle('known', !!known[k]); return lcount(); }
+    if (known[k]) delete known[k]; else known[k] = 1; store.set('known', known); Sync.put('k:' + k, known[k] ? 1 : 0); kb.closest('.lrow').classList.toggle('known', !!known[k]); return lcount(); }
   if (t.closest('#lcShow')) { shown = true; return learnShow(); }
   const lc = t.closest('[data-lc]'); if (lc) { const it = deck[ci];
     if (lc.dataset.lc === '1') { known[it.k] = 1; dk++; } else delete known[it.k];
-    store.set('known', known); ci++; shown = false; player.stop(); return learnShow(); }
+    store.set('known', known); Sync.put('k:' + it.k, known[it.k] ? 1 : 0); ci++; shown = false; player.stop(); return learnShow(); }
   if (t.closest('#lcAgain')) { newDeck(); return learnShow(); }
 });
 document.addEventListener('change', e => { if (e.target.id === 'onlyNew') { onlyNew = e.target.checked; newDeck(); learnShow(); } });
@@ -359,6 +362,26 @@ tg('#tFuri', 'nofuri', 'furi'); tg('#tRj', 'norj', 'rj'); tg('#tEn', 'noen', 'en
 function setTheme(t) { document.body.dataset.theme = t; store.set('theme', t); $$('#themes [data-th]').forEach(b => b.classList.toggle('on', b.dataset.th === t)); }
 $('#themes').onclick = e => { const b = e.target.closest('[data-th]'); if (b) setTheme(b.dataset.th); };
 setTheme(store.get('theme', 'snow'));
+
+/* shared progress with a personal link (sync.js) */
+$('#themes').insertAdjacentHTML('afterend', '<p class="syncline" id="syncline" hidden></p>');
+Sync.init({
+  site: 'tryn5',
+  adopt: () => [...Object.keys(prog.seen).map(k => ['s:' + k, 1]), ...Object.keys(known).map(k => ['k:' + k, 1])],
+  onStatus: st => { const e = $('#syncline'); e.hidden = false; e.textContent = { ok: 'Progress saved on all devices', wait: 'Saving progress…', off: 'No connection. Will save later' }[st]; },
+  onRemote: (keys, data, first) => {
+    keys.forEach(k => {
+      const v = data[k].v, id = k.slice(2), m = k.startsWith('s:') ? prog.seen : k.startsWith('k:') ? known : null;
+      if (m) { if (v) m[id] = 1; else delete m[id]; }
+    });
+    store.set('seen', prog.seen); store.set('known', known);
+    if (first) return;
+    $$('#main .scene[id]').forEach(x => x.classList.toggle('done', !!prog.seen[x.id]));
+    $$('#main [data-known]').forEach(b => b.closest('.lrow').classList.toggle('known', !!known[decodeURIComponent(b.dataset.known)]));
+    if ($('#lcount')) lcount();
+    toc();
+  }
+});
 const fromHash = () => +(location.hash.match(/^#ch(\d+)/) || [])[1];
 window.addEventListener('hashchange', () => { const n = fromHash(); if (n && n !== CUR) { render(n); window.scrollTo(0, 0); } });
 render(fromHash() || store.get('ch', 1));

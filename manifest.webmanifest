@@ -1,8 +1,6 @@
 {
   "name": "TRY! N5",
   "short_name": "TRY! N5",
-  "id": "./",
-  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f3f5f9",
